@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Entrenamiento Saber 11 - Ciencias Naturales</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @keyframes float {
+            from { transform: translate(0, 0); }
+            to { transform: translate(15px, 15px); }
+        }
+        .particle-gas {
+            animation: float 2s infinite alternate ease-in-out;
+        }
+        .meseta-bg {
+            background: linear-gradient(90deg, #f1f5f9 0%, #e2e8f0 50%, #f1f5f9 100%);
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-900 font-sans leading-relaxed">
+
+    <div id="app" class="min-h-screen p-4 md:p-8">
+        <!-- Header -->
+        <header class="max-w-5xl mx-auto mb-6 flex flex-col md:flex-row justify-between items-center bg-white p-6 rounded-2xl shadow-sm border-b-4 border-blue-500">
+            <div>
+                <h1 class="text-3xl font-black text-blue-800 tracking-tight">CIENCIAS NATURALES</h1>
+                <p class="text-slate-500 font-medium">Entrenamiento Competencias Saber 11</p>
+            </div>
+            <div class="flex gap-2 mt-4 md:mt-0">
+                <span class="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider">Indagación</span>
+                <span class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider">Explicación</span>
+            </div>
+        </header>
+
+        <!-- Navigation -->
+        <nav class="max-w-5xl mx-auto mb-8 flex flex-wrap justify-center gap-2">
+            <button onclick="switchTab('learn')" id="tab-learn" class="tab-btn px-8 py-3 rounded-xl font-bold transition-all bg-blue-600 text-white shadow-lg">Lecciones</button>
+            <button onclick="switchTab('sim')" id="tab-sim" class="tab-btn px-8 py-3 rounded-xl font-bold transition-all bg-white text-slate-500 hover:bg-blue-50">Laboratorio</button>
+            <button onclick="switchTab('quiz')" id="tab-quiz" class="tab-btn px-8 py-3 rounded-xl font-bold transition-all bg-white text-slate-500 hover:bg-blue-50">Simulacro</button>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="max-w-5xl mx-auto">
+            
+            <!-- Tab: Learn -->
+            <section id="content-learn" class="grid md:grid-cols-3 gap-6">
+                <div class="bg-white p-6 rounded-2xl shadow-sm border-t-4 border-pink-400">
+                    <i data-lucide="flask-conical" class="text-pink-500 mb-4 h-8 w-8"></i>
+                    <h3 class="text-xl font-bold mb-3">Indagación Científica</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">Para el Saber 11, identifica variables. La <b>Independiente</b> se controla (ej. temperatura); la <b>Dependiente</b> se observa (ej. volumen).</p>
+                </div>
+                <div class="bg-white p-6 rounded-2xl shadow-sm border-t-4 border-blue-400">
+                    <i data-lucide="bar-chart-3" class="text-blue-500 mb-4 h-8 w-8"></i>
+                    <h3 class="text-xl font-bold mb-3">Propiedades Termodinámicas</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">En gráficas de calentamiento, las mesetas indican cambios de fase donde la temperatura es constante mientras se rompen enlaces.</p>
+                </div>
+                <div class="bg-white p-6 rounded-2xl shadow-sm border-t-4 border-green-400">
+                    <i data-lucide="refresh-cw" class="text-green-500 mb-4 h-8 w-8"></i>
+                    <h3 class="text-xl font-bold mb-3">Cambio Físico vs Químico</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">Físico: No altera la naturaleza (cambios de estado). Químico: Se crean nuevas sustancias (combustión, oxidación).</p>
+                </div>
+            </section>
+
+            <!-- Tab: Simulation -->
+            <section id="content-sim" class="hidden bg-white rounded-2xl shadow-xl p-8">
+                <div class="flex items-center gap-3 mb-6">
+                    <i data-lucide="flask-conical" class="text-blue-600"></i>
+                    <h2 class="text-2xl font-black uppercase">Simulador de Variables</h2>
+                </div>
+                <div class="grid md:grid-cols-2 gap-10 items-center">
+                    <div class="space-y-6">
+                        <div id="particle-container" class="bg-slate-900 aspect-video rounded-3xl relative overflow-hidden border-8 border-slate-800 shadow-inner flex items-center justify-center">
+                            <!-- Partículas generadas por JS -->
+                        </div>
+                        <div class="p-4 bg-blue-50 rounded-xl border border-blue-100">
+                            <h4 class="font-bold text-blue-800 mb-1 text-sm flex items-center gap-2">
+                                <i data-lucide="info" class="h-4 w-4"></i> Observación Técnica:
+                            </h4>
+                            <p id="sim-observation" class="text-xs text-blue-700 leading-normal">
+                                Selecciona un estado para observar el comportamiento molecular.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="space-y-4">
+                        <h3 class="text-lg font-bold text-slate-700">Control de Temperatura (K)</h3>
+                        <div class="grid grid-cols-1 gap-3">
+                            <button id="btn-solido" onclick="updateSim('solido', event)" class="sim-btn flex items-center justify-between p-4 rounded-2xl border-2 border-slate-100 hover:bg-slate-50 transition">
+                                <span class="font-bold">273 K (Congelación)</span>
+                                <i data-lucide="beaker" class="text-blue-400"></i>
+                            </button>
+                            <button id="btn-liquido" onclick="updateSim('liquido', event)" class="sim-btn flex items-center justify-between p-4 rounded-2xl border-2 border-slate-100 hover:bg-slate-50 transition">
+                                <span class="font-bold">298 K (Ambiente)</span>
+                                <div class="w-3 h-3 bg-blue-500 rounded-full"></div>
+                            </button>
+                            <button id="btn-gas" onclick="updateSim('gas', event)" class="sim-btn flex items-center justify-between p-4 rounded-2xl border-2 border-slate-100 hover:bg-slate-50 transition">
+                                <span class="font-bold">373 K (Ebullición)</span>
+                                <i data-lucide="wind" class="text-slate-400"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab: Quiz -->
+            <section id="content-quiz" class="hidden bg-white rounded-3xl shadow-xl p-6 md:p-10 min-h-[500px]">
+                <div id="quiz-intro" class="text-center py-10">
+                    <div class="w-24 h-24 bg-blue-600 rounded-3xl flex items-center justify-center mx-auto mb-6 transform rotate-12">
+                        <i data-lucide="brain" class="text-white -rotate-12 h-12 w-12"></i>
+                    </div>
+                    <h2 class="text-4xl font-black mb-4 uppercase">Simulacro Tipo Saber</h2>
+                    <p class="text-slate-600 mb-8 max-w-lg mx-auto text-lg">Responde 10 preguntas basadas en estándares del ICFES con retroalimentación inmediata.</p>
+                    <button onclick="startQuiz()" class="bg-blue-600 text-white px-12 py-4 rounded-2xl font-black text-xl hover:bg-blue-700 shadow-xl transition-all active:scale-95">¡INICIAR PRUEBA!</button>
+                </div>
+
+                <div id="quiz-body" class="hidden w-full">
+                    <div class="flex justify-between items-center mb-6">
+                        <div id="q-counter" class="bg-slate-100 px-4 py-2 rounded-lg font-bold text-slate-600">Pregunta 1 de 10</div>
+                        <div id="q-type" class="text-blue-600 font-bold text-sm tracking-widest uppercase">Competencia: Indagación</div>
+                    </div>
+                    <div class="w-full bg-slate-100 h-3 rounded-full mb-8">
+                        <div id="q-progress" class="bg-blue-600 h-full rounded-full transition-all" style="width: 10%"></div>
+                    </div>
+                    <h3 id="q-text" class="text-2xl font-bold mb-8 text-slate-800 leading-tight">Pregunta de ejemplo</h3>
+                    <div id="q-options" class="grid gap-3">
+                        <!-- Opciones generadas por JS -->
+                    </div>
+                    <div id="q-feedback" class="hidden mt-8 p-6 rounded-2xl border-l-8 animate-in fade-in">
+                        <div id="fb-status" class="flex items-center gap-2 mb-2 font-black text-lg"></div>
+                        <p id="fb-text" class="text-slate-700 font-medium"></p>
+                        <button onclick="nextQuestion()" class="mt-6 bg-slate-900 text-white px-8 py-3 rounded-xl font-bold flex items-center gap-2">Siguiente Pregunta <i data-lucide="chevron-right"></i></button>
+                    </div>
+                </div>
+
+                <div id="quiz-results" class="hidden text-center py-10">
+                    <h2 class="text-3xl font-black mb-2 uppercase">Resultados Finales</h2>
+                    <div id="final-score" class="text-8xl font-black my-10"></div>
+                    <div class="bg-slate-50 p-6 rounded-2xl mb-8 border-2 border-dashed border-slate-200">
+                        <p class="text-slate-700 font-bold mb-2">Desempeño:</p>
+                        <p id="performance-text" class="text-slate-500"></p>
+                    </div>
+                    <button onclick="resetQuiz()" class="bg-blue-600 text-white px-8 py-3 rounded-xl font-bold shadow-lg">Reiniciar Prueba</button>
+                </div>
+            </section>
+        </main>
+
+        <footer class="max-w-5xl mx-auto mt-12 text-center text-slate-400 text-sm border-t pt-6">
+            <p>Herramienta Pedagógica para Ciencias Naturales - Estándares MinEducación</p>
+        </footer>
+    </div>
+
+    <script>
+        // Data del cuestionario
+        const questions = [
+            {
+                question: "Un estudiante calienta agua y registra la temperatura cada 2 minutos. Al llegar a los 100°C, nota que la temperatura no sube a pesar de seguir calentando. ¿Qué explica este fenómeno?",
+                options: ["El termómetro se dañó al llegar al límite.", "La energía se está usando para romper los enlaces intermoleculares (cambio de fase).", "El agua alcanzó su calor específico máximo.", "La presión atmosférica impide que el calor entre al agua."],
+                answer: 1,
+                feedback: "Durante un cambio de estado, la temperatura se mantiene constante (meseta) porque la energía térmica se invierte en vencer las fuerzas de atracción entre moléculas.",
+                type: "Gráfica/Fenómeno"
+            },
+            {
+                question: "Observa la tabla de puntos de ebullición a 1 atm: Sustancia A (78°C), Sustancia B (100°C), Sustancia C (120°C). Si la temperatura ambiente es 110°C, ¿en qué estado se encuentran?",
+                options: ["A: Gas, B: Gas, C: Líquido", "A: Líquido, B: Gas, C: Gas", "A: Gas, B: Líquido, C: Sólido", "Todas son gases"],
+                answer: 0,
+                feedback: "Si la T ambiente > T ebullición, la sustancia es gas. 110°C es mayor que 78 y 100 (A y B), pero menor que 120 (C sigue siendo líquida).",
+                type: "Tabla de Datos"
+            },
+            {
+                question: "En un experimento se introduce gas en un globo y se sumerge en agua helada. El globo disminuye su tamaño. ¿Cuál es la variable independiente?",
+                options: ["El volumen del globo", "La presión del aire", "La temperatura del agua", "El material del globo"],
+                answer: 2,
+                feedback: "La variable independiente es la que el investigador manipula (la temperatura). El volumen es la variable dependiente.",
+                type: "Indagación"
+            },
+            {
+                question: "¿Cuál de las siguientes situaciones representa un cambio químico?",
+                options: ["Hielo derritiéndose sobre una mesa.", "Un trozo de papel cortado en mil pedazos.", "Una cinta de magnesio ardiendo y soltando luz blanca.", "Disolver azúcar en un vaso con agua caliente."],
+                answer: 2,
+                feedback: "La combustión del magnesio crea una nueva sustancia (óxido de magnesio). Los otros son cambios físicos.",
+                type: "Cambios Químicos"
+            },
+            {
+                question: "Un gas se encuentra en un recipiente rígido (volumen constante). Si aumentamos la temperatura al doble, ¿qué sucede con la presión interna?",
+                options: ["Disminuye a la mitad.", "Se mantiene igual.", "Aumenta proporcionalmente.", "El gas se convierte en líquido."],
+                answer: 2,
+                feedback: "Según la Ley de Gay-Lussac, a volumen constante, la presión es directamente proporcional a la temperatura absoluta.",
+                type: "Relación de Variables"
+            },
+            {
+                question: "Si observamos partículas moviéndose a gran velocidad, chocando entre sí y ocupando todo el volumen del recipiente, identificamos un fenómeno de:",
+                options: ["Tensión superficial.", "Difusión en estado gaseoso.", "Vibración en red.", "Capilaridad."],
+                answer: 1,
+                feedback: "Los gases se expanden y difunden debido a su alta energía cinética y nula cohesión molecular.",
+                type: "Fenomenología"
+            },
+            {
+                question: "Situación: El CO2 sólido (hielo seco) desaparece sin dejar rastro líquido. ¿Cómo debería registrar esta observación?",
+                options: ["El CO2 se filtró.", "Ocurrió una fusión instantánea.", "Registro de Sublimación: paso de sólido a gas.", "Reacción con el nitrógeno."],
+                answer: 2,
+                feedback: "La sublimación es la propiedad de pasar de sólido a gas directamente. Es un registro de observación fundamental.",
+                type: "Registro de Observaciones"
+            },
+            {
+                question: "En una gráfica de fase, si una sustancia cruza la línea de equilibrio gas-sólido a baja presión, el proceso se llama:",
+                options: ["Condensación", "Sublimación inversa o deposición", "Evaporación", "Solidificación"],
+                answer: 1,
+                feedback: "El paso directo de gas a sólido se denomina deposición o sublimación inversa.",
+                type: "Interpretación de Gráficas"
+            },
+            {
+                question: "¿Cuál es la principal diferencia molecular entre el Plasma y un Gas común?",
+                options: ["El plasma no tiene masa.", "En el plasma, los electrones están separados de los núcleos (ionización).", "El gas conduce mejor la electricidad.", "El plasma solo existe a 0 K."],
+                answer: 1,
+                feedback: "El plasma es un gas ionizado, lo que le permite conducir electricidad y responder a campos magnéticos.",
+                type: "Diferencias de Estado"
+            },
+            {
+                question: "Conclusión: 'A mayor altitud, menor es el punto de ebullición del agua'. ¿Qué dato apoya esta conclusión?",
+                options: ["En la costa el agua hierve a 100°C y en la montaña a 92°C.", "El agua hierve más rápido en estufa eléctrica.", "El agua destilada es más pura.", "El hielo flota en el agua."],
+                answer: 0,
+                feedback: "Esta es la evidencia experimental comparativa que sustenta la relación entre altitud/presión y ebullición.",
+                type: "Conclusiones"
+            }
+        ];
+
+        let currentTab = 'learn';
+        let currentQIdx = 0;
+        let score = 0;
+        let canAnswer = true;
+
+        // Inicialización
+        window.onload = () => {
+            lucide.createIcons();
+            // Iniciar simulador sin disparar un evento de clic
+            updateSim('solido');
+        };
+
+        // Navegación de pestañas
+        function switchTab(tabId) {
+            document.querySelectorAll('section').forEach(s => s.classList.add('hidden'));
+            document.getElementById(`content-${tabId}`).classList.remove('hidden');
+            
+            document.querySelectorAll('.tab-btn').forEach(b => {
+                b.classList.remove('bg-blue-600', 'text-white', 'shadow-lg');
+                b.classList.add('bg-white', 'text-slate-500');
+            });
+            document.getElementById(`tab-${tabId}`).classList.add('bg-blue-600', 'text-white', 'shadow-lg');
+            document.getElementById(`tab-${tabId}`).classList.remove('bg-white', 'text-slate-500');
+        }
+
+        // Simulador
+        function updateSim(state, event) {
+            const container = document.getElementById('particle-container');
+            const observation = document.getElementById('sim-observation');
+            if (!container || !observation) return;
+            
+            container.innerHTML = '';
+            
+            // Actualizar estilo visual de los botones
+            document.querySelectorAll('.sim-btn').forEach(b => b.classList.remove('border-blue-500', 'bg-blue-50'));
+            
+            // Si viene de un clic real, usamos el currentTarget del evento
+            if (event && event.currentTarget) {
+                event.currentTarget.classList.add('border-blue-500', 'bg-blue-50');
+            } else {
+                // Si es carga inicial, buscamos el botón por ID
+                const defaultBtn = document.getElementById('btn-' + state);
+                if (defaultBtn) defaultBtn.classList.add('border-blue-500', 'bg-blue-50');
+            }
+
+            if(state === 'solido') {
+                container.className = "bg-slate-900 aspect-video rounded-3xl relative overflow-hidden border-8 border-slate-800 shadow-inner grid grid-cols-8 gap-2 p-8";
+                for(let i=0; i<32; i++) {
+                    const p = document.createElement('div');
+                    p.className = "w-4 h-4 bg-blue-400 rounded-sm animate-pulse mx-auto";
+                    container.appendChild(p);
+                }
+                observation.innerText = "Partículas en red cristalina. Energía cinética mínima. Forma definida por enlaces fuertes.";
+            } else if(state === 'liquido') {
+                container.className = "bg-slate-900 aspect-video rounded-3xl relative overflow-hidden border-8 border-slate-800 shadow-inner flex flex-wrap content-end justify-center p-4";
+                for(let i=0; i<30; i++) {
+                    const p = document.createElement('div');
+                    p.className = "w-5 h-5 bg-blue-300 rounded-full m-1 animate-bounce";
+                    p.style.animationDelay = (i * 0.05) + "s";
+                    container.appendChild(p);
+                }
+                observation.innerText = "Fluidez molecular. Las partículas vencen parcialmente las fuerzas de cohesión.";
+            } else {
+                container.className = "bg-slate-900 aspect-video rounded-3xl relative overflow-hidden border-8 border-slate-800 shadow-inner p-4";
+                for(let i=0; i<15; i++) {
+                    const p = document.createElement('div');
+                    p.className = "absolute w-4 h-4 bg-slate-300 rounded-full animate-ping";
+                    p.style.top = Math.random() * 80 + 10 + "%";
+                    p.style.left = Math.random() * 80 + 10 + "%";
+                    container.appendChild(p);
+                }
+                observation.innerText = "Máximo desorden entrópico. Choques elásticos constantes contra las paredes.";
+            }
+        }
+
+        // Cuestionario
+        function startQuiz() {
+            document.getElementById('quiz-intro').classList.add('hidden');
+            document.getElementById('quiz-body').classList.remove('hidden');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const q = questions[currentQIdx];
+            canAnswer = true;
+            document.getElementById('q-counter').innerText = `Pregunta ${currentQIdx + 1} de 10`;
+            document.getElementById('q-type').innerText = `Competencia: ${q.type}`;
+            document.getElementById('q-progress').style.width = ((currentQIdx + 1) / 10 * 100) + "%";
+            document.getElementById('q-text').innerText = q.question;
+            document.getElementById('q-feedback').classList.add('hidden');
+            
+            const optionsDiv = document.getElementById('q-options');
+            optionsDiv.innerHTML = '';
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = "w-full text-left p-5 rounded-2xl border-2 border-slate-100 hover:border-blue-500 hover:bg-blue-50 transition-all font-semibold flex justify-between items-center";
+                btn.innerText = opt;
+                btn.onclick = () => checkAnswer(idx, btn);
+                optionsDiv.appendChild(btn);
+            });
+            // Re-renderizar iconos de Lucide para los nuevos botones si fuera necesario
+        }
+
+        function checkAnswer(idx, btn) {
+            if(!canAnswer) return;
+            canAnswer = false;
+            const q = questions[currentQIdx];
+            const isCorrect = idx === q.answer;
+            
+            if(isCorrect) score++;
+            
+            btn.classList.add(isCorrect ? 'border-green-500' : 'border-red-500');
+            btn.classList.add(isCorrect ? 'bg-green-50' : 'bg-red-50');
+
+            const fb = document.getElementById('q-feedback');
+            const fbStatus = document.getElementById('fb-status');
+            fb.className = `mt-8 p-6 rounded-2xl border-l-8 animate-in fade-in ${isCorrect ? 'bg-green-100 border-green-500' : 'bg-red-100 border-red-500'}`;
+            fbStatus.innerHTML = isCorrect ? '<span>✓ ¡CORRECTO!</span>' : '<span>✗ INCORRECTO</span>';
+            document.getElementById('fb-text').innerText = q.feedback;
+            fb.classList.remove('hidden');
+            lucide.createIcons(); // Para iconos en el feedback
+        }
+
+        function nextQuestion() {
+            if(currentQIdx < 9) {
+                currentQIdx++;
+                showQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            document.getElementById('quiz-body').classList.add('hidden');
+            document.getElementById('quiz-results').classList.remove('hidden');
+            document.getElementById('final-score').innerHTML = `${score * 10} <span class="text-4xl text-slate-300">/ 100</span>`;
+            
+            let text = "";
+            if(score >= 8) text = "Nivel Avanzado: Dominas la interpretación de datos y variables perfectamente.";
+            else if(score >= 6) text = "Nivel Satisfactorio: Identificas conceptos pero debes mejorar en el análisis de experimentos.";
+            else text = "Nivel Mínimo: Te recomendamos revisar las gráficas de cambios de fase y la relación de variables.";
+            
+            document.getElementById('performance-text').innerText = text;
+        }
+
+        function resetQuiz() {
+            currentQIdx = 0;
+            score = 0;
+            document.getElementById('quiz-results').classList.add('hidden');
+            document.getElementById('quiz-intro').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
